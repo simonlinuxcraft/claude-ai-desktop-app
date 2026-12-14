@@ -223,6 +223,28 @@
     }
   }
 
+  // Rang 1 = gilt nur im Dark-Kontext, Rang 0 = Basis. claude.ai faehrt immer dunkel, die
+  // Dark-Definition ist also die massgebliche. Neuere Seiten (Login) schreiben den Kontext als
+  // [data-mode="dark"] oder :not([data-mode="light"]); ein Selektor, der zugleich
+  // [data-mode="light"] nennt, ist die gemeinsame Basis beider Modi.
+  function darkRank(sel) {
+    if (sel.indexOf('.dark') >= 0 || /data-theme=["']dark/.test(sel)) return 1;
+    var s = sel.replace(/:not\(\[data-mode=["']light["']\]\)/g, ' NOTLIGHT ');
+    if (/data-mode=["']light/.test(s)) return 0;
+    return (/data-mode=["']dark/.test(s) || s.indexOf('NOTLIGHT') >= 0) ? 1 : 0;
+  }
+
+  // Die Login-Seite definiert ihre Dark-Tokens in @media-Bloecken. Nur Bloecke, deren Bedingung
+  // gerade zutrifft, sonst gewinnen etwa die prefers-contrast-Werte.
+  function flatRules(list, out) {
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (r.style) out.push(r);
+      else if (r.cssRules && (!r.media || window.matchMedia(r.media.mediaText).matches)) flatRules(r.cssRules, out);
+    }
+    return out;
+  }
+
   function buildVarsCSS() {
     // Cache: nur neu scannen, wenn sich Design/Mode/Akzent oder die Anzahl Stylesheets aendert
     // (Letzteres faengt nachgeladenes claude.ai-CSS ab). Spart teure Rescans. Der Akzent muss
@@ -245,16 +267,15 @@
         var cr;
         try { cr = document.styleSheets[i].cssRules; } catch (e) { continue; }
         if (!cr) continue;
+        cr = flatRules(cr, []);
         for (var j = 0; j < cr.length; j++) {
           var rule = cr[j];
           if (!rule.style || !rule.selectorText) continue;
           var sel = rule.selectorText;
           var isRoot = sel.indexOf(':root') >= 0 || sel.indexOf('.dark') >= 0
-            || sel.indexOf('[data-theme') >= 0 || sel === 'html' || sel === 'body' || sel === '*';
-          // Rang 1 = gilt nur im Dark-Kontext, Rang 0 = Basis. Unter OLED faehrt claude.ai
-          // immer data-theme="dark", die Dark-Definition ist dort also die massgebliche.
-          var rank = (sel.indexOf('.dark') >= 0 || sel.indexOf('data-theme="dark"') >= 0
-            || sel.indexOf("data-theme='dark'") >= 0) ? 1 : 0;
+            || sel.indexOf('[data-theme') >= 0 || sel.indexOf('[data-mode') >= 0
+            || sel === 'html' || sel === 'body' || sel === '*';
+          var rank = darkRank(sel);
           for (var k = 0; k < rule.style.length; k++) {
             var prop = rule.style[k];
             if (prop.indexOf('--') !== 0) continue;
@@ -265,6 +286,13 @@
             // Pixel (ungueltiges fillStyle -> null); frueher liefen dafuer hunderte
             // verschwendete Readbacks pro Scan.
             if (!c && CD_COLORFN.test(val)) c = parseRGB(normalizeColor(val));
+            // Eine Dark-Definition per var() (Login: --fill-primary: var(--gray-50)) hebt ein
+            // Mapping aus der Basis auf, sonst bliebe deren Wert stehen.
+            if (!c && mapSurface && isRoot && val.indexOf('var(') >= 0
+                && oledRank[prop] !== undefined && rank >= oledRank[prop]) {
+              oledVal[prop] = null;
+              oledRank[prop] = rank;
+            }
             if (!c) continue;
             // Brand-Recoloring (orange -> Brand-Rot) im Light-Mode NICHT anwenden,
             // sonst wirkt das warme Weiss roetlich. Nur Dark/OLED.

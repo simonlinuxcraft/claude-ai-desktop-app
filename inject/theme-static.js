@@ -361,7 +361,8 @@
         // #1f1f1f, #303030), welche Flaechen das trifft, haengt an claude.ais Flags pro Laden.
         + p[0] + ',' + p[0] + ' .cds-root{--cds-surface-1:' + p[1] + ' !important;--cds-surface-2:' + p[4]
         + ' !important;--cds-surface-3:' + p[4] + ' !important;--cds-surface-popover:' + p[4]
-        + ' !important;--cds-fizzy-lake-color-sidebar:' + p[1] + ' !important}'
+        + ' !important;--cds-fizzy-lake-color-sidebar:' + p[1] + ' !important;--kf-side-solid:' + p[1] + ' !important;--cds-surface-sidebar:' + p[1]
+        + ' !important;--pane-tabs-ground:' + p[1] + ' !important}'
         // Sicherheitsnetz aus theme.js (healGrey): graue Flaechen, die keine Regel erwischt hat.
         // Auswahl behaelt ihre eigene Farbe, die Markierung bleibt am Element stehen.
         + p[0] + ' [data-cd-heal="a"]' + HEAL_IDLE + '{background-color:' + p[1] + ' !important}'
