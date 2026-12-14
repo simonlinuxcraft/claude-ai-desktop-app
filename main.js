@@ -1127,6 +1127,7 @@ function setupView(view) {
   // OAuth-Popup Lifecycle (nur wenn das neue Fenster wirklich OAuth ist)
   wc.on('did-create-window', (childWindow, details) => {
     const initialUrl = details && details.url ? details.url : '';
+    try { childWindow.setMenu(null); } catch {}
     // Artefakt-/Preview-Fenster von claude.ai: kein OAuth-Lifecycle, aber sie erben
     // setBackgroundColor nicht (das gilt nur fuer createContentView) und blitzen im
     // OLED-Mode weiss auf. Nur die Hintergrundfarbe setzen, sonst nichts anfassen.
@@ -1246,6 +1247,8 @@ function setupView(view) {
     closeTab(tabs.findIndex(tab => tab.view === view), false);
   });
 
+  wc.on('focus', () => { if (findOpen && tabs[activeTabIndex]?.view === view) closeFind(); });
+
   wc.on('found-in-page', (_e, r) => {
     if (findOpen && tabs[activeTabIndex]?.view === view && mainWindow && !mainWindow.isDestroyed())
       mainWindow.webContents.send('find-result', { n: r.activeMatchOrdinal, total: r.matches });
@@ -1346,8 +1349,11 @@ function setupView(view) {
   });
 
   // Crash-Recovery
+  wc.on('unresponsive', () => noteHang('tab unresponsive'));
+  wc.on('responsive', () => noteHang('tab responsive'));
   wc.on('render-process-gone', (_, details) => {
     if (details.reason === 'clean-exit' || wc.isDestroyed()) return;
+    noteHang(`tab gone ${details.reason} ${details.exitCode}`);
     clearBusy();
     const tab = ownTab();
     if (!tab) return;
@@ -1470,7 +1476,7 @@ function createTab(url = 'https://claude.ai', defer = false, title = '') {
 // Eine versteckt geladene View hat die Groesse 0x0 und zeichnet nie, der erste Wechsel baute die
 // Seite dann sichtbar auf. Darum liegt sie beim Laden in voller Groesse sichtbar unter dem aktiven
 // Tab und wird erst danach versteckt.
-const PRELOAD_TABS = 5;
+const PRELOAD_TABS = Math.min(5, Math.floor(os.totalmem() / 2 ** 32));
 const PRELOAD_PAINT_MS = 1500;
 function preloadNextTab(left = PRELOAD_TABS) {
   const tab = left > 0 && tabs.find(tb => tb.pendingUrl && alive(tb.view));
@@ -1889,6 +1895,44 @@ function hostSystemInfo() {
   return { distro, desktop, displays };
 }
 
+// Wer einen Haenger meldet, hat die App meist vorher neu gestartet, darum in einer Datei.
+const HANG_LOG_FILE = path.join(app.getPath('userData'), 'hang-log.json');
+let hangLog = null;
+function readHangLog() {
+  if (!hangLog) {
+    try { hangLog = JSON.parse(fs.readFileSync(HANG_LOG_FILE, 'utf8')); } catch {}
+    if (!Array.isArray(hangLog)) hangLog = [];
+  }
+  return hangLog;
+}
+function noteHang(what) {
+  const log = readHangLog();
+  const d = new Date();
+  log.push(`${d.toISOString().slice(5, 10)} ${d.toTimeString().slice(0, 8)} ${what}`);
+  log.splice(0, log.length - 10);
+  fs.writeFile(HANG_LOG_FILE, JSON.stringify(log), () => {});
+}
+
+let gpuSummary = '?';
+function cacheGpuSummary() {
+  withTimeout(app.getGPUInfo('complete'), 4000).then(g => {
+    const devs = (g && g.gpuDevice) || [];
+    const d = devs.find(x => x.active) || devs[0] || {};
+    const a = (g && g.auxAttributes) || {};
+    gpuSummary = `${a.glRenderer || '?'} | 0x${(d.vendorId || 0).toString(16)}:0x${(d.deviceId || 0).toString(16)} ${d.driverVendor || ''} ${d.driverVersion || ''}`.trim();
+  }).catch(() => {});
+}
+
+function hangInfo() {
+  let comp = '?';
+  try { comp = app.getGPUFeatureStatus().gpu_compositing; } catch {}
+  return {
+    gpu: `${gpuSummary} | compositing=${comp}`,
+    hangs: readHangLog().join('; ') || 'none',
+    uptime: `${Math.round(process.uptime() / 60)} min`
+  };
+}
+
 async function copyDiagnosticsInfo() {
   const lines = [];
   lines.push(`App: Desktop for Claude v${app.getVersion()}`);
@@ -1903,6 +1947,9 @@ async function copyDiagnosticsInfo() {
   lines.push(`Locale: ${app.getLocale()}  sysLang: ${sysLang}`);
   lines.push(`UA: ${chromeUA}`);
   lines.push(`Surface-Repairs: ${surfaceRepairs}  Stufe: ${repairStep}`);
+  const hi = hangInfo();
+  lines.push(`Uptime: ${hi.uptime}`);
+  lines.push(`Hangs: ${hi.hangs}`);
 
   try {
     const features = app.getGPUFeatureStatus();
@@ -2046,7 +2093,8 @@ function showBugReportDialog() {
     version: app.getVersion(),
     os: `${process.platform} ${process.arch} (${os.release()}) | ${sys.distro} | ${sys.desktop} ${process.env.XDG_SESSION_TYPE || '?'} | ${sys.displays}`,
     locale: app.getLocale() || sysLang || 'unknown',
-    mode: getAppMode()
+    mode: getAppMode(),
+    ...hangInfo()
   };
 
   // Startet in der Hoehe der Auswahl, danach passt die Seite die Hoehe je Schritt an.
@@ -2349,7 +2397,10 @@ ${customTitlebarHTML(s.title)}
         '\\nVersion: ' + meta.version +
         '\\nOS: ' + meta.os +
         '\\nLocale: ' + meta.locale +
-        '\\nMode: ' + meta.mode;
+        '\\nMode: ' + meta.mode +
+        '\\nGPU: ' + meta.gpu +
+        '\\nUptime: ' + meta.uptime +
+        '\\nHangs: ' + meta.hangs;
     }
     bodyMessage += (userEmail ? '\\n\\nUser-Email: ' + userEmail : '\\n\\nUser-Email: (not provided)');
 
@@ -4630,8 +4681,7 @@ function buildAppMenu() {
       { type: 'separator' }, ...tabItems
     ]},
     { label: t('Fenster', 'Window', 'Fenêtre', 'Finestra'), submenu: [
-      { role: 'minimize', label: t('Minimieren', 'Minimize', 'Réduire', 'Riduci a icona') },
-      { role: 'close', label: t('Schlie\u00dfen', 'Close', 'Fermer', 'Chiudi') }
+      { role: 'minimize', label: t('Minimieren', 'Minimize', 'Réduire', 'Riduci a icona') }
     ]}
   ]));
 }
@@ -5401,6 +5451,7 @@ function setupSession() {
   const CLAUDE_ONLY_PERMS = new Set(['clipboard-read', 'notifications']);
 
   ses.setPermissionRequestHandler((_, perm, cb, details) => {
+    if (perm === 'display-capture') return cb(isClaudeAiOrigin(details && details.requestingUrl));
     if (perm === 'media') {
       // getDisplayMedia ("Screenshot erstellen") kommt mit leerem mediaTypes, die Quelle
       // waehlt setDisplayMediaRequestHandler unten.
@@ -6159,6 +6210,10 @@ app.whenReady().then(() => {
   for (const ev of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(ev, () => settleActiveView());
   for (const ev of ['resume', 'unlock-screen']) powerMonitor.on(ev, () => settleActiveView());
   startSurfaceWatchdog();
+  cacheGpuSummary();
+  app.on('child-process-gone', (_, d) => {
+    if (d.reason !== 'clean-exit') noteHang(`${d.type} gone ${d.reason} ${d.exitCode}`);
+  });
   buildAppMenu();
   setupDownloadManager();
   setupAutoUpdater();
