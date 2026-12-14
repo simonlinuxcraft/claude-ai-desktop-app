@@ -993,7 +993,14 @@ function verifyScript() {
       'Il controllo di sicurezza è bloccato in un ciclo. "Reimposta" cancella completamente la sessione di claude.ai e nella maggior parte dei casi risolve; dopodiché accedi di nuovo. Se non basta, dipende dal tuo indirizzo di rete: una VPN attiva è spesso la causa (disattivala per claude.ai), altrimenti prova una rete diversa.'
     ),
     reset: t('Zurücksetzen', 'Reset', 'Réinitialiser', 'Reimposta'),
-    dismiss: t('Schließen', 'Dismiss', 'Ignorer', 'Ignora')
+    dismiss: t('Schließen', 'Dismiss', 'Ignorer', 'Ignora'),
+    vpn: t(
+      'Hinweis zu VPN: Mit aktivem VPN meldet claude.ai dich oft wieder ab oder die Sicherheitsprüfung bleibt hängen. Schalte das VPN für diese App aus oder nimm sie davon aus (Split-Tunneling).',
+      'About VPNs: with a VPN active, claude.ai often signs you out again or the security check gets stuck. Turn the VPN off for this app or exclude it (split tunneling).',
+      'À propos des VPN : avec un VPN actif, claude.ai vous déconnecte souvent ou la vérification de sécurité reste bloquée. Désactivez le VPN pour cette application ou excluez-la (split tunneling).',
+      'Nota sulle VPN: con una VPN attiva, claude.ai spesso ti disconnette o il controllo di sicurezza si blocca. Disattiva la VPN per questa app o escludila (split tunneling).'
+    ),
+    ok: t('Verstanden', 'Got it', 'Compris', 'Ho capito')
   };
   return VERIFY_SCRIPT.replace('__VERIFY_I18N__', () => JSON.stringify(i18n));
 }

@@ -106,6 +106,44 @@
     }
   }
 
-  if (document.body) evaluate();
-  else document.addEventListener('DOMContentLoaded', evaluate, { once: true });
+  var VPN_ID = 'cd-vpn-note';
+  var KEY_VPN = '_cdVpnNoteSeen';
+
+  function onLogin() { return location.hostname === 'claude.ai' && location.pathname.indexOf('/login') === 0; }
+
+  function vpnNote() {
+    try { if (window.localStorage.getItem(KEY_VPN)) return; } catch (e) {}
+    if (!onLogin() || document.getElementById(VPN_ID) || !document.body) return;
+    var bar = document.createElement('div');
+    bar.id = VPN_ID;
+    bar.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483646;' +
+      'width:min(640px,calc(100% - 32px));box-sizing:border-box;background:#1f1e1c;color:#e8e0d8;' +
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13.5px;line-height:1.45;' +
+      'border:1px solid #4a4844;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);padding:12px 14px;' +
+      'display:flex;align-items:center;gap:14px;';
+    var msg = document.createElement('div');
+    msg.textContent = I18N.vpn;
+    msg.style.cssText = 'flex:1;';
+    var ok = document.createElement('button');
+    ok.textContent = I18N.ok;
+    ok.style.cssText = 'background:#E8524F;color:#fff;border:0;border-radius:6px;padding:7px 14px;' +
+      'font-size:13.5px;font-weight:600;cursor:pointer;flex-shrink:0;';
+    ok.addEventListener('click', function() {
+      try { window.localStorage.setItem(KEY_VPN, '1'); } catch (e) {}
+      bar.remove();
+    });
+    bar.appendChild(msg);
+    bar.appendChild(ok);
+    document.body.appendChild(bar);
+    // Nach dem Login wechselt claude.ai die Seite ohne Neuladen, der Hinweis gehoert nur zur Anmeldung.
+    var watch = setInterval(function() {
+      if (!document.getElementById(VPN_ID)) clearInterval(watch);
+      else if (!onLogin()) { bar.remove(); clearInterval(watch); }
+    }, 1000);
+  }
+
+  function start() { evaluate(); vpnNote(); }
+
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
 })();
