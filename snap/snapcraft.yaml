@@ -2,7 +2,7 @@ name: claude-ai-desktop
 # Der Store zeigt title statt name. Der Name bleibt, sonst verliert die Installbasis den
 # Update-Pfad; der angezeigte Titel verweist auf Claude statt sich so zu nennen.
 title: Desktop for Claude (Unofficial)
-version: '1.5.5'
+version: '1.5.6'
 summary: Desktop for Claude, an unofficial Claude AI app with tabs and tray
 description: |
   Desktop for Claude is an unofficial app that runs claude.ai on Linux
@@ -21,22 +21,20 @@ description: |
   the official app does not support, and here in the Snap Store, where there
   is no official package.
 
-  What's new in v1.5.5, tabs and stability:
+  What's new in v1.5.6, login and stability:
 
-  * Ctrl+F searches inside the current chat.
-  * Tabs can be dragged into a new order, closed with a middle click
-    and reopened with Ctrl+Shift+T. Ctrl+Shift+A jumps back to the tab
-    used before, and hovering a tab shows the full chat title.
-  * An error dialog after closing a tab and a way to lose the saved
-    settings on exit are fixed. A short network drop no longer replaces
-    the open chat, and the "response ready" notification arrives right
-    away for background tabs.
+  * Ctrl+W now closes only the current tab.
+  * The new claude.ai sidebar and login page follow the dark themes,
+    and sign-in windows no longer show the app's menu bar.
+  * The login page explains how a VPN gets in the way, and bug reports
+    carry hang and graphics details. Based on Electron 45.
 
-  Highlights from v1.5.4, v1.5.2, v1.5.1 and v1.5.0:
+  Highlights from v1.5.5, v1.5.4, v1.5.2 and v1.5.0:
 
+  * Ctrl+F searches inside the current chat. Tabs can be dragged into a
+    new order and reopened with Ctrl+Shift+T.
   * The sidebar no longer turns grey under OLED, Midnight Blue and
     Matrix.
-
   * Zoom works with Ctrl++, Ctrl+-, Ctrl+0 and Ctrl+mouse wheel on any
     keyboard layout, and a new setting runs the app through X11 instead
     of Wayland.

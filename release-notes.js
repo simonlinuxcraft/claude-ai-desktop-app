@@ -6,6 +6,38 @@
 // Reine Daten, kein Electron-Zugriff.
 
 const RELEASE_NOTES = {
+  '1.5.6': [
+    {
+      icon: 'shield',
+      title: {
+        de: 'Anmeldung und Stabilität',
+        en: 'Login and stability',
+        fr: 'Connexion et stabilité',
+        it: 'Accesso e stabilità'
+      },
+      text: {
+        de: 'Strg+W schließt nur noch den aktuellen Tab. Die neue Seitenleiste und die Anmeldeseite von claude.ai passen sich den dunklen Themes an. Anmeldefenster zeigen keine Menüleiste mehr. Auf der Anmeldeseite steht ein Hinweis zu VPNs, weil claude.ai mit aktivem VPN oft wieder abmeldet. Die App basiert jetzt auf Electron 45.',
+        en: 'Ctrl+W now closes only the current tab. The new claude.ai sidebar and login page match the dark themes. Sign-in windows no longer show a menu bar. The login page shows a note about VPNs, because claude.ai often signs you out while a VPN is active. The app is now based on Electron 45.',
+        fr: 'Ctrl+W ferme désormais uniquement l’onglet actif. La nouvelle barre latérale et la page de connexion de claude.ai suivent les thèmes sombres. Les fenêtres de connexion n’affichent plus de barre de menus. La page de connexion affiche une note sur les VPN, car claude.ai déconnecte souvent quand un VPN est actif. L’application est désormais basée sur Electron 45.',
+        it: 'Ctrl+W ora chiude solo la scheda corrente. La nuova barra laterale e la pagina di accesso di claude.ai seguono i temi scuri. Le finestre di accesso non mostrano più la barra dei menu. La pagina di accesso mostra una nota sulle VPN, perché con una VPN attiva claude.ai spesso disconnette. L’app ora si basa su Electron 45.',
+      }
+    },
+    {
+      icon: 'chat',
+      title: {
+        de: 'Fehlerberichte',
+        en: 'Bug reports',
+        fr: 'Rapports de bug',
+        it: 'Segnalazioni'
+      },
+      text: {
+        de: 'Fehlerberichte mit App-Info enthalten jetzt Grafikkarte, Treiber, Laufzeit und die letzten Hänger oder Abstürze. Diese werden auch über einen Neustart hinweg gespeichert. Beim Start lädt die App nur so viele Tabs vor, wie der Arbeitsspeicher zulässt.',
+        en: 'Bug reports with app info now include the graphics card, driver, uptime and the latest hangs or crashes. These are kept across a restart. At startup the app preloads only as many tabs as the available memory allows.',
+        fr: 'Les rapports de bug avec les infos de l’application contiennent désormais la carte graphique, le pilote, la durée d’exécution et les derniers blocages ou plantages. Ils sont conservés après un redémarrage. Au démarrage, l’application ne précharge que le nombre d’onglets que la mémoire permet.',
+        it: 'Le segnalazioni con le info dell’app ora includono scheda grafica, driver, tempo di attività e gli ultimi blocchi o crash. Restano salvati anche dopo un riavvio. All’avvio l’app precarica solo le schede che la memoria consente.',
+      }
+    }
+  ],
   '1.5.5': [
     {
       icon: 'plus',
@@ -1679,6 +1711,7 @@ const RELEASE_NOTES = {
 
 // Optionaler Update-Titel pro Version, gross im Kopf des "Was ist neu"-Fensters.
 const RELEASE_TITLES = {
+  '1.5.6': { de: 'Anmeldung und Stabilität', en: 'Login and Stability', fr: 'Connexion et stabilité', it: 'Accesso e stabilità' },
   '1.5.5': { de: 'Tabs und Stabilität', en: 'Tabs and Stability', fr: 'Onglets et stabilité', it: 'Schede e stabilità' },
   '1.5.4': { de: 'Theme-Fix Seitenleiste', en: 'Sidebar Theme Fix', fr: 'Thème de la barre latérale', it: 'Tema della barra laterale' },
   '1.5.3': { de: 'Schlankerer Code', en: 'Leaner Code', fr: 'Code allégé', it: 'Codice più snello' },

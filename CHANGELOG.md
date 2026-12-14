@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.6] - 2026-12-14 - Login and Stability
+
+### Added
+
+- The login page shows a short note about VPNs: with a VPN active, claude.ai often signs users out
+  again or the security check gets stuck. It suggests turning the VPN off for the app or excluding
+  it (split tunneling). The note appears once and stays away after "Got it".
+- Bug reports include more detail when the app info is attached: graphics card and driver, whether
+  hardware compositing is active, how long the app has been running, and the last ten hangs or
+  crashes (a tab that stopped responding, a crashed tab or graphics process). These are kept in a
+  small file, so they survive the restart that usually comes before the report.
+
+### Changed
+
+- Updated to Electron 45.7.0 (Chromium 156), the same base as the official Claude app.
+- Tabs from the last session are preloaded according to the available memory: one per 4 GB, at most
+  five. On machines with little memory, startup no longer loads several chats at once.
+
+### Fixed
+
+- Ctrl+W closed the whole app instead of the current tab when more than one tab was open.
+- Sign-in windows (Google, Apple and others) showed the app's menu bar.
+- The new claude.ai sidebar stayed grey under OLED, Midnight Blue and Matrix.
+- On the new login page, buttons and text were black on black in the dark themes.
+- After clicking into the chat, the find field kept the focus, so typing after Alt+Tab went into the
+  search.
+- "Take screenshot" kept working with Electron 45, which reports screen capture under a new
+  permission name.
+
 ## [1.5.5] - 2026-11-18 - Tabs and Stability
 
 ### Added

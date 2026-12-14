@@ -25,7 +25,7 @@
 
 ---
 
-> **v1.5.5** - Tabs and Stability. Ctrl+F searches inside the current chat. Tabs can be dragged into a new order, closed with a middle click and reopened with Ctrl+Shift+T, and Ctrl+Shift+A jumps back to the tab used before. An error dialog after closing a tab and a way to lose the saved settings on exit are fixed, and a short network drop no longer replaces the open chat.
+> **v1.5.6** - Login and Stability. Ctrl+W now closes only the current tab, and the new claude.ai sidebar and login page follow the dark themes. The login page explains how a VPN gets in the way, and bug reports now carry hang and graphics details. Based on Electron 45.
 
 ---
 
@@ -108,7 +108,7 @@ cat > ~/.local/share/applications/claude-desktop.desktop << EOF
 [Desktop Entry]
 Name=Desktop for Claude
 Comment=Unofficial desktop app for Claude AI
-Exec=/path/to/Claude-Desktop-1.5.5.AppImage --no-sandbox
+Exec=/path/to/Claude-Desktop-1.5.6.AppImage --no-sandbox
 Icon=/path/to/icon.png
 Type=Application
 Categories=Utility;
@@ -159,7 +159,7 @@ The `--no-sandbox` flag is required for Electron AppImages on Linux because the 
 Since v1.5.0 the app runs natively on Wayland instead of through XWayland. If something does not work for you there, turn on "Use X11 instead of Wayland" in the app settings and restart the app. Since v1.5.2 that switch is the easy way; adding `--ozone-platform=x11` on the command line does the same:
 
 ```bash
-./Claude-Desktop-1.5.5.AppImage --no-sandbox --ozone-platform=x11
+./Claude-Desktop-1.5.6.AppImage --no-sandbox --ozone-platform=x11
 ```
 
 ```bash
